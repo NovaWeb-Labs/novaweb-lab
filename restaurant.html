@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ember & Oak — Fine Dining</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0b08;
+      --surface: #141008;
+      --border: rgba(255,255,255,0.08);
+      --gold: #c9a85c;
+      --gold2: #e8c97a;
+      --cream: #f5f0e8;
+      --muted: #8a8070;
+      --text: #f0ebe0;
+      --ember: #d4511a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.6rem 4rem;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      background: rgba(13,11,8,0.55);
+      border-bottom: 1px solid var(--border);
+      transition: padding 0.3s;
+    }
+
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      font-size: 1.5rem;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    nav a:hover { color: var(--cream); }
+
+    .nav-reserve {
+      border: 1px solid var(--gold);
+      color: var(--gold) !important;
+      padding: 0.55rem 1.4rem;
+      border-radius: 2px;
+      font-size: 0.75rem !important;
+      letter-spacing: 0.15em !important;
+      transition: background 0.2s, color 0.2s !important;
+    }
+
+    .nav-reserve:hover {
+      background: var(--gold);
+      color: #000 !important;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      height: 100vh;
+      min-height: 640px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 4rem 7rem;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1800&q=85&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center 40%;
+      transform: scale(1.04);
+      animation: slowzoom 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes slowzoom {
+      from { transform: scale(1.04); }
+      to   { transform: scale(1.0); }
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(13,11,8,0.96) 0%,
+        rgba(13,11,8,0.55) 50%,
+        rgba(13,11,8,0.2) 100%
+      );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      animation: fadeUp 1.1s ease both;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.4rem;
+      font-weight: 400;
+    }
+
+    .eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 28px;
+      height: 1px;
+      background: var(--gold);
+      vertical-align: middle;
+      margin-right: 0.8rem;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: clamp(3.5rem, 7vw, 6rem);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      margin-bottom: 1.5rem;
+      color: var(--cream);
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--gold2);
+    }
+
+    .hero-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.75;
+      max-width: 440px;
+      margin-bottom: 2.5rem;
+      font-weight: 300;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1.2rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #000;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 1rem 2.2rem;
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: var(--gold2);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      color: var(--cream);
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-bottom: 1px solid var(--muted);
+      padding-bottom: 2px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-ghost:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    /* ── STRIP ── */
+    .strip {
+      background: var(--gold);
+      color: #000;
+      display: flex;
+      justify-content: center;
+      gap: 4rem;
+      padding: 1.1rem 2rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 500;
+      flex-wrap: wrap;
+    }
+
+    .strip-item { display: flex; align-items: center; gap: 0.5rem; }
+    .strip-item::before { content: '✦'; font-size: 0.5rem; }
+
+    /* ── ABOUT ── */
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 640px;
+    }
+
+    .about-img {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.8s ease;
+    }
+
+    .about-img:hover img { transform: scale(1.04); }
+
+    .about-text {
+      background: var(--surface);
+      padding: 6rem 5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.2rem;
+      font-weight: 400;
+    }
+
+    h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.15;
+      color: var(--cream);
+      margin-bottom: 1.5rem;
+    }
+
+    h2 em { font-style: italic; color: var(--gold2); }
+
+    .about-text p {
+      color: var(--muted);
+      line-height: 1.85;
+      font-size: 0.95rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .signature {
+      margin-top: 2rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.6rem;
+      color: var(--gold);
+      opacity: 0.8;
+    }
+
+    /* ── MENU PREVIEW ── */
+    .menu-section {
+      padding: 7rem 4rem;
+      text-align: center;
+      background: var(--bg);
+    }
+
+    .menu-section .section-label { margin-bottom: 0.8rem; }
+
+    .menu-section h2 { margin-bottom: 1rem; }
+
+    .menu-intro {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 480px;
+      margin: 0 auto 4rem;
+      line-height: 1.8;
+    }
+
+    .menu-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 3rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab {
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0.7rem 1.8rem;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: color 0.2s, border-color 0.2s;
+      font-weight: 400;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: 'Jost', sans-serif;
+    }
+
+    .tab.active, .tab:hover {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0;
+      max-width: 1100px;
+      margin: 0 auto;
+      border: 1px solid var(--border);
+    }
+
+    .menu-item {
+      padding: 2.2rem 2rem;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      transition: background 0.25s;
+    }
+
+    .menu-item:hover { background: rgba(201,168,92,0.04); }
+
+    .menu-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.6rem;
+      gap: 1rem;
+    }
+
+    .menu-item-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: var(--cream);
+    }
+
+    .menu-price {
+      color: var(--gold);
+      font-size: 0.88rem;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .menu-item-desc {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.7;
+    }
+
+    .menu-cta {
+      margin-top: 3rem;
+    }
+
+    /* ── GALLERY ── */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: 340px 240px;
+      gap: 4px;
+    }
+
+    .gallery-item {
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.7s ease, filter 0.4s ease;
+      filter: brightness(0.88);
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.06);
+      filter: brightness(1);
+    }
+
+    .gallery-item:nth-child(1) { grid-column: 1 / 3; grid-row: 1 / 2; }
+    .gallery-item:nth-child(2) { grid-column: 3 / 4; grid-row: 1 / 2; }
+    .gallery-item:nth-child(3) { grid-column: 4 / 5; grid-row: 1 / 2; }
+    .gallery-item:nth-child(4) { grid-column: 1 / 2; grid-row: 2 / 3; }
+    .gallery-item:nth-child(5) { grid-column: 2 / 4; grid-row: 2 / 3; }
+    .gallery-item:nth-child(6) { grid-column: 4 / 5; grid-row: 2 / 3; }
+
+    /* ── RESERVATION ── */
+    .reservation {
+      background: var(--surface);
+      padding: 7rem 4rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+
+    .reservation-text .eyebrow { display: block; margin-bottom: 1rem; }
+
+    .reservation-text h2 { margin-bottom: 1.2rem; }
+
+    .reservation-text p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.85;
+      margin-bottom: 2rem;
+    }
+
+    .hours {
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem 2rem;
+    }
+
+    .hours-item { display: flex; flex-direction: column; gap: 0.2rem; }
+    .hours-day { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+    .hours-time { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--cream); }
+
+    .reservation-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group label {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .form-group input,
+    .form-group select {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--text);
+      font-family: 'Jost', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 300;
+      padding: 0.8rem 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+      -webkit-appearance: none;
+    }
+
+    .form-group select option { background: #1a1610; }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--gold);
+    }
+
+    .form-group input::placeholder { color: var(--muted); }
+
+    .form-submit {
+      background: var(--gold);
+      color: #000;
+      border: none;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 1.1rem;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: background 0.2s, transform 0.15s;
+      margin-top: 0.5rem;
+    }
+
+    .form-submit:hover {
+      background: var(--gold2);
+      transform: translateY(-1px);
+    }
+
+    .success-banner {
+      display: none;
+      background: rgba(201,168,92,0.1);
+      border: 1px solid rgba(201,168,92,0.3);
+      color: var(--gold);
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      border-radius: 2px;
+    }
+
+    .success-banner.show { display: block; }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials {
+      padding: 7rem 4rem;
+      text-align: center;
+      background: var(--bg);
+    }
+
+    .testimonials h2 { margin-bottom: 4rem; }
+
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .testi-card {
+      background: var(--surface);
+      padding: 2.5rem 2rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+
+    .stars {
+      color: var(--gold);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 1.2rem;
+    }
+
+    .testi-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--cream);
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+
+    .testi-author {
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #080705;
+      border-top: 1px solid var(--border);
+      padding: 4rem 4rem 2rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+
+    .footer-brand .logo { font-size: 1.3rem; margin-bottom: 1rem; display: block; }
+
+    .footer-brand p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.75;
+      max-width: 280px;
+    }
+
+    .footer-col h4 {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.2rem;
+      font-weight: 400;
+    }
+
+    .footer-col a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      margin-bottom: 0.6rem;
+      transition: color 0.2s;
+    }
+
+    .footer-col a:hover { color: var(--cream); }
+
+    .footer-col p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.75;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ── MOBILE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+      .hero { padding: 0 1.5rem 5rem; align-items: flex-end; }
+      h1 { font-size: 3rem; }
+      .about { grid-template-columns: 1fr; }
+      .about-img { height: 300px; }
+      .about-text { padding: 3rem 1.5rem; }
+      .menu-section { padding: 4rem 1.5rem; }
+      .gallery { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .gallery-item:nth-child(n) { grid-column: auto; grid-row: auto; height: 200px; }
+      .reservation { grid-template-columns: 1fr; padding: 4rem 1.5rem; gap: 3rem; }
+      .testimonials { padding: 4rem 1.5rem; }
+      .testi-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 0.8rem; text-align: center; }
+      .strip { gap: 1.5rem; font-size: 0.65rem; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">Ember &amp; Oak</div>
+    <div class="nav-links">
+      <a href="#menu">Menu</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#about">About</a>
+      <a href="#reserve" class="nav-reserve">Reserve a Table</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="eyebrow">Est. 2018 · Wood-Fired Fine Dining</span>
+      <h1>Where fire meets <em>flavour</em></h1>
+      <p class="hero-sub">A refined dining experience rooted in open-flame cooking, seasonal ingredients, and the quiet pleasure of a perfect meal.</p>
+      <div class="hero-actions">
+        <a href="#reserve" class="btn-primary">Reserve a Table</a>
+        <a href="#menu" class="btn-ghost">View Our Menu</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- STRIP -->
+  <div class="strip">
+    <span class="strip-item">Open Tue – Sun</span>
+    <span class="strip-item">Dinner from 6 PM</span>
+    <span class="strip-item">Private Dining Available</span>
+    <span class="strip-item">123 Oak Lane, Downtown</span>
+  </div>
+
+  <!-- ABOUT -->
+  <section class="about" id="about">
+    <div class="about-img">
+      <img src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?w=900&q=85&auto=format&fit=crop" alt="Chef preparing dish" loading="lazy" />
+    </div>
+    <div class="about-text">
+      <p class="section-label">Our Philosophy</p>
+      <h2>Honest food. <em>Extraordinary</em> craft.</h2>
+      <p>Ember & Oak was born from a simple conviction — that the best meals come from restraint, not extravagance. We source from farms within 100 miles, let the seasons write our menu, and cook everything over wood and coal.</p>
+      <p>Our chef, Marco Silva, trained across kitchens in Porto, Lyon, and San Sebastián before returning home to build something that felt true — a place that earns its place at the table every single night.</p>
+      <div class="signature">— Marco Silva, Head Chef</div>
+    </div>
+  </section>
+
+  <!-- MENU PREVIEW -->
+  <section class="menu-section" id="menu">
+    <div class="reveal">
+      <p class="section-label">Seasonal Menu</p>
+      <h2>Crafted with the <em>season</em></h2>
+      <p class="menu-intro">Our menu changes with what arrives at the kitchen door each morning. What you see today may not exist tomorrow.</p>
+    </div>
+
+    <div class="menu-tabs reveal">
+      <button class="tab active" onclick="setTab(this, 'starters')">Starters</button>
+      <button class="tab" onclick="setTab(this, 'mains')">Mains</button>
+      <button class="tab" onclick="setTab(this, 'desserts')">Desserts</button>
+    </div>
+
+    <div id="starters" class="menu-panel">
+      <div class="menu-grid reveal">
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Smoked Bone Marrow</span>
+            <span class="menu-price">$18</span>
+          </div>
+          <p class="menu-item-desc">Oak-smoked with chimichurri, pickled shallots, and sourdough toast points</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Burrata & Heirloom</span>
+            <span class="menu-price">$16</span>
+          </div>
+          <p class="menu-item-desc">Fresh burrata, roasted heirloom tomatoes, basil oil, and aged balsamic</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Scallops</span>
+            <span class="menu-price">$22</span>
+          </div>
+          <p class="menu-item-desc">Pan-seared king scallops, cauliflower purée, crispy capers, lemon brown butter</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Mushroom Velouté</span>
+            <span class="menu-price">$14</span>
+          </div>
+          <p class="menu-item-desc">Wild mushroom soup with truffle oil, chive cream, and grilled brioche</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Tuna Tartare</span>
+            <span class="menu-price">$24</span>
+          </div>
+          <p class="menu-item-desc">Hand-cut yellowfin, avocado, sesame, ponzu, and toasted sesame crackers</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Charcuterie Board</span>
+            <span class="menu-price">$28</span>
+          </div>
+          <p class="menu-item-desc">House-cured meats, seasonal pickles, whole grain mustard, and artisan breads</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="mains" class="menu-panel" style="display:none">
+      <div class="menu-grid reveal">
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Dry-Aged Ribeye</span>
+            <span class="menu-price">$62</span>
+          </div>
+          <p class="menu-item-desc">35-day dry-aged, wood-fired, served with bone marrow butter and roasted garlic</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Roasted Lamb Rack</span>
+            <span class="menu-price">$54</span>
+          </div>
+          <p class="menu-item-desc">Herb-crusted Colorado lamb, white bean purée, salsa verde, and lamb jus</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Black Cod</span>
+            <span class="menu-price">$46</span>
+          </div>
+          <p class="menu-item-desc">Miso-glazed sablefish, bok choy, dashi broth, and crispy rice</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Forest Mushroom Risotto</span>
+            <span class="menu-price">$36</span>
+          </div>
+          <p class="menu-item-desc">Arborio, porcini, oyster mushrooms, aged Parmigiano, truffle — vegetarian</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Duck Breast</span>
+            <span class="menu-price">$48</span>
+          </div>
+          <p class="menu-item-desc">Aged Peking duck, cherry reduction, pommes dauphinoise, wilted greens</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Whole Roasted Chicken</span>
+            <span class="menu-price">$42</span>
+          </div>
+          <p class="menu-item-desc">Free-range, wood-roasted, with herb gravy, seasonal vegetables, and hand-cut chips</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="desserts" class="menu-panel" style="display:none">
+      <div class="menu-grid reveal">
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Chocolate Fondant</span>
+            <span class="menu-price">$14</span>
+          </div>
+          <p class="menu-item-desc">Warm Valrhona chocolate, salted caramel core, vanilla bean ice cream</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Crème Brûlée</span>
+            <span class="menu-price">$12</span>
+          </div>
+          <p class="menu-item-desc">Classic vanilla custard with a perfectly torched sugar crust</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Lemon Tart</span>
+            <span class="menu-price">$13</span>
+          </div>
+          <p class="menu-item-desc">Tangy lemon curd, Italian meringue, candied lemon zest, shortcrust pastry</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Cheese Selection</span>
+            <span class="menu-price">$22</span>
+          </div>
+          <p class="menu-item-desc">Five artisan cheeses, honeycomb, seasonal fruit, and house-made crackers</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Affogato</span>
+            <span class="menu-price">$10</span>
+          </div>
+          <p class="menu-item-desc">House-made gelato drowned in a double shot of fresh espresso</p>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-header">
+            <span class="menu-item-name">Seasonal Sorbet</span>
+            <span class="menu-price">$9</span>
+          </div>
+          <p class="menu-item-desc">Three scoops of house-made sorbet using today's finest seasonal fruit</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-cta reveal">
+      <a href="#reserve" class="btn-primary">Book a Table to Experience It</a>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <div class="gallery" id="gallery">
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1000&q=80&auto=format&fit=crop" alt="Signature dish" loading="lazy" />
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=700&q=80&auto=format&fit=crop" alt="Restaurant interior" loading="lazy" />
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=700&q=80&auto=format&fit=crop" alt="Grilled steak" loading="lazy" />
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=700&q=80&auto=format&fit=crop" alt="Table setting" loading="lazy" />
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=1000&q=80&auto=format&fit=crop" alt="Plated dessert" loading="lazy" />
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1551218808-94e220e084d2?w=700&q=80&auto=format&fit=crop" alt="Wine pairing" loading="lazy" />
+    </div>
+  </div>
+
+  <!-- RESERVATION -->
+  <section class="reservation" id="reserve">
+    <div class="reservation-text reveal">
+      <span class="eyebrow">Make a Reservation</span>
+      <h2>Join us for an <em>unforgettable</em> evening</h2>
+      <p>We accept reservations up to 30 days in advance. For parties of 8 or more, or private dining enquiries, please call us directly.</p>
+      <div class="hours">
+        <div class="hours-item">
+          <span class="hours-day">Tuesday – Thursday</span>
+          <span class="hours-time">6:00 PM – 10:00 PM</span>
+        </div>
+        <div class="hours-item">
+          <span class="hours-day">Friday – Saturday</span>
+          <span class="hours-time">5:30 PM – 11:00 PM</span>
+        </div>
+        <div class="hours-item">
+          <span class="hours-day">Sunday</span>
+          <span class="hours-time">6:00 PM – 9:30 PM</span>
+        </div>
+        <div class="hours-item">
+          <span class="hours-day">Monday</span>
+          <span class="hours-time">Closed</span>
+        </div>
+      </div>
+    </div>
+
+    <form class="reservation-form reveal" id="reservation-form" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" id="fname" placeholder="Marco" required />
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" id="lname" placeholder="Silva" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="marco@example.com" required />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="date" required />
+        </div>
+        <div class="form-group">
+          <label>Time</label>
+          <select id="time" required>
+            <option value="">Select time</option>
+            <option>6:00 PM</option>
+            <option>6:30 PM</option>
+            <option>7:00 PM</option>
+            <option>7:30 PM</option>
+            <option>8:00 PM</option>
+            <option>8:30 PM</option>
+            <option>9:00 PM</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Number of Guests</label>
+        <select id="guests" required>
+          <option value="">Select guests</option>
+          <option>1 Guest</option>
+          <option>2 Guests</option>
+          <option>3 Guests</option>
+          <option>4 Guests</option>
+          <option>5 Guests</option>
+          <option>6 Guests</option>
+          <option>7 Guests</option>
+        </select>
+      </div>
+      <button type="submit" class="form-submit">Confirm Reservation</button>
+      <div class="success-banner" id="res-success">✦ &nbsp; Reservation confirmed — we look forward to seeing you.</div>
+    </form>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials">
+    <div class="reveal">
+      <p class="section-label">Guest Experiences</p>
+      <h2>Words from our <em>guests</em></h2>
+    </div>
+    <div class="testi-grid reveal">
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"The ribeye was unlike anything I've had before. That wood-fire smoke, the crust — we'll be coming back every anniversary."</p>
+        <span class="testi-author">— James & Priya, New York</span>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"Ember & Oak has that rare quality — you feel the care in every detail, from the napkins to the last bite of dessert."</p>
+        <span class="testi-author">— Sophie Laurent, Food Critic</span>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <p class="testi-text">"Booked the private dining room for a business dinner. Flawless service, extraordinary food. Every guest was blown away."</p>
+        <span class="testi-author">— Daniel Wren, CEO</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="logo">Ember &amp; Oak</span>
+        <p>A wood-fired fine dining experience built on honest ingredients, open flame, and the craft of making every meal matter.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <a href="#menu">Menu</a>
+        <a href="#about">Our Story</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#reserve">Reservations</a>
+      </div>
+      <div class="footer-col">
+        <h4>Visit Us</h4>
+        <p>123 Oak Lane<br>Downtown District<br>New York, NY 10001</p>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="tel:+12125550123">+1 (212) 555-0123</a>
+        <a href="mailto:hello@emberandoak.com">hello@emberandoak.com</a>
+        <a href="#">Instagram</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Ember & Oak. All rights reserved.</span>
+      <span>Privacy · Terms · Accessibility</span>
+    </div>
+  </footer>
+
+  <script>
+    // Menu tabs
+    function setTab(btn, panelId) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.menu-panel').forEach(p => p.style.display = 'none');
+      btn.classList.add('active');
+      document.getElementById(panelId).style.display = 'block';
+      // Trigger reveal on newly shown items
+      document.querySelectorAll('#' + panelId + ' .reveal').forEach(el => {
+        el.classList.remove('visible');
+        setTimeout(() => el.classList.add('visible'), 50);
+      });
+    }
+
+    // Reservation
+    const reservationForm = document.getElementById('reservation-form');
+
+    reservationForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      if (!reservationForm.checkValidity()) {
+        reservationForm.reportValidity();
+        return;
+      }
+
+      reservationForm.querySelector('.form-submit').style.display = 'none';
+      document.getElementById('res-success').classList.add('show');
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add('visible');
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Set min date to today
+    const dateInput = document.getElementById('date');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.setAttribute('min', today);
+  </script>
+
+  <!-- CONCEPT BANNER -->
+  <div style="background:#0a0806;border-top:1px solid rgba(201,168,92,0.2);padding:1.8rem 2rem;text-align:center;">
+    <p style="font-size:0.68rem;letter-spacing:0.22em;text-transform:uppercase;color:#c9a85c;margin-bottom:0.5rem;font-family:'Jost',sans-serif;font-weight:400;">✦ &nbsp; Concept Project &nbsp; ✦</p>
+    <p style="font-size:0.82rem;color:#6b7060;font-family:'Jost',sans-serif;font-weight:300;line-height:1.6;max-width:480px;margin:0 auto;">A fictional restaurant website created to demonstrate my web design and front‑end development skills.</p>
+  </div>
+
+</body>
+</html>
